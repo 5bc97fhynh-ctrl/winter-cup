@@ -403,7 +403,7 @@ $("#addf").addEventListener("submit",e=>{e.preventDefault();const v=$("#newt").v
 new ResizeObserver(()=>lines()).observe($("#br"));
 
 /* ---------- Start ---------- */
-const FB=null; /* FIREBASE_CONFIG */
+const FB={apiKey:"AIzaSyDfuQX8d3uJmnIqjC1Cq1mpSBZ2rWXEBAg",authDomain:"winter-cup-2026.firebaseapp.com",databaseURL:"https://winter-cup-2026-default-rtdb.europe-west1.firebasedatabase.app",projectId:"winter-cup-2026",storageBucket:"winter-cup-2026.firebasestorage.app",messagingSenderId:"786565318495",appId:"1:786565318495:web:28d51a9f36e0818963d8ea"}; /* Firebase-Projekt winter-cup-2026 (oeffentliche Web-Konfiguration) */
 const TEMPLATE={sample:true,cfg:{...CFG0},res:{},teams:["FC Überseestadt","Weserkicker","Bolzplatzhelden","Hansa Ballers","Team Nordlicht","Schlachte United","Auetal Kicker","Real Neustadt","Findorff Allstars","Vegesack Wanderers","Walle Warriors","Viertel Kickers"].map((n,i)=>({id:"t"+(i+1),name:n,g:i%2?"B":"A"}))};
 const norm=d=>{const o=JSON.parse(JSON.stringify(d||{}));o.teams=Array.isArray(o.teams)?o.teams.filter(Boolean):Object.values(o.teams||{});o.res=o.res||{};o.cfg=o.cfg||{};return o};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();$("#lmsg").textContent="Anmelden …";
