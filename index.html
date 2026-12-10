@@ -33,6 +33,9 @@ button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(-
 button:hover{border-color:var(--gold)}
 button.pri{background:var(--gold);color:#0a1230;border-color:var(--gold)}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* Zahlenfelder ohne Hoch/Runter-Pfeile: Zahlen werden nur per Tastatur eingetippt */
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 input,select{min-height:44px;font-size:16px;background:#070d26;border:1px solid var(--ln);border-radius:10px;padding:0 10px}
 /* Kopf */
 #top{position:relative;overflow:hidden;background:linear-gradient(180deg,#1a2d6b,#0a1230);border-bottom:1px solid var(--ln)}
@@ -398,6 +401,9 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#jump"))toNow();
 });
 setTab(TABH[location.hash]||"live");
+/* Zahlen nicht versehentlich per Pfeiltaste oder Mausrad veraendern */
+document.addEventListener("keydown",e=>{if(e.target.type==="number"&&(e.key==="ArrowUp"||e.key==="ArrowDown"))e.preventDefault()});
+document.addEventListener("wheel",e=>{if(e.target.type==="number"&&e.target===document.activeElement)e.target.blur()},{passive:true});
 function render(){
   const f=document.activeElement&&document.activeElement.id;
   X=build();X.nowI=X.slots.findIndex(s=>s.some(m=>!played(m)));const c=cfg();
