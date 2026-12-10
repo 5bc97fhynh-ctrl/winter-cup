@@ -79,7 +79,13 @@ nav button.on{background:var(--gold);color:#0a1230;border-color:var(--gold)}
 .col h3{color:var(--mu);font-size:18px;margin-bottom:12px}
 .colst{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:16px}
 .mc{background:var(--s1);border:1px solid var(--ln);border-radius:14px;overflow:hidden;position:relative;z-index:1}
-.mc.fin{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.mc.fin{border-width:2px;border-color:#4a63b8}
+.mc.fin .mh{font-size:15px;padding:10px 14px}.mc.fin .mh b{color:var(--gold);font-size:17px;text-transform:uppercase;letter-spacing:.04em}
+.mc.fin .mr{padding:13px 14px;font-size:19px}
+.fcol{width:310px}
+.fbox{margin-block:auto}
+.fsp{height:96px;flex:none}
+.p3box{flex:none}
 .mh{display:flex;justify-content:space-between;gap:8px;padding:7px 12px;font-size:13px;color:var(--mu);background:rgba(0,0,0,.25)}
 .mh b{color:var(--ink)}
 .mr{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-top:1px solid rgba(44,63,128,.6)}
@@ -89,7 +95,7 @@ nav button.on{background:var(--gold);color:#0a1230;border-color:var(--gold)}
 .mr.win span{font-weight:700}
 .ph{color:var(--mu);font-weight:400!important}
 .pen{font-size:13px;color:var(--mu);padding:0 12px 7px;text-align:right}
-.p3lab{color:var(--mu);font-size:13px;font-weight:700;text-transform:uppercase;margin:6px 0 -8px}
+.p3lab{color:var(--mu);font-size:13px;font-weight:700;text-transform:uppercase;margin:0 0 6px}
 /* Gruppen */
 .gg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
 .gt{background:var(--s1);border:1px solid var(--ln);border-radius:16px;padding:16px}
@@ -351,7 +357,8 @@ function renderBracket(){
   const names=k.rounds.length===2?["Viertelfinale","Halbfinale"]:["Halbfinale"];
   const n0=k.rounds.length?k.rounds[0].length:1,H=Math.max(n0*128,260);
   let h=k.rounds.map((rd,i)=>'<div class="col"><h3>'+names[i]+'</h3><div class="colst" style="min-height:'+H+'px">'+rd.map(card).join("")+'</div></div>').join("");
-  h+='<div class="col"><h3>Finale</h3><div class="colst" style="min-height:'+H+'px;justify-content:center">'+card(k.f)+(k.p3?'<div class="p3lab">Spiel um Platz 3</div>'+card(k.p3):"")+'</div></div>';
+  /* Finale gross in der Mitte, Spiel um Platz 3 mit Abstand ganz unten */
+  h+='<div class="col fcol"><h3>Finale</h3><div class="colst" style="min-height:'+H+'px;justify-content:flex-start">'+(k.p3?'<div class="fsp"></div>':'')+'<div class="fbox">'+card(k.f)+'</div>'+(k.p3?'<div class="p3box"><div class="p3lab">Spiel um Platz 3</div>'+card(k.p3)+'</div>':"")+'</div></div>';
   el.innerHTML=h;
   const n=X.G.length;
   $("#brn").textContent=(n===3?"Bei 3 Gruppen kommen die zwei besten Gruppendritten ins Viertelfinale dazu.":"Die Namen erscheinen, sobald alle Spiele einer Gruppe eingetragen sind.")+" Unentschieden im K.-o.: Jedes Team schießt zuerst drei 9-Meter. Steht es danach noch unentschieden, schießt jedes Team einen weiteren – so lange, bis es eine Entscheidung gibt.";
