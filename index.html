@@ -183,7 +183,7 @@ footer{color:var(--mu);font-size:14px;border-top:1px solid var(--ln)}
     </div>
     <div class="facts">
       <div class="fact"><small>Datum</small><b>Sonntag, 27.12.2026</b></div>
-      <div class="fact"><small>Ort</small><b>Bolzerei, Konsul-Smidt-Straße 18a, Bremen</b></div>
+      <div class="fact"><small>Ort</small><b>Bolzerei</b></div>
       <div class="fact"><small>Check-in und Eröffnung</small><b id="f-time">12:45 Uhr und 13:45 Uhr</b></div>
       <div class="fact prize"><small>Modus 4+1</small><b>1000 € Preisgeld</b></div>
       <div class="fact partner"><img src="logo-wichmann.png" alt="" width="64" height="64"><div><small>Offizieller Partner</small><b>Fahrschule Wichmann</b></div></div>
@@ -197,8 +197,8 @@ footer{color:var(--mu);font-size:14px;border-top:1px solid var(--ln)}
   <button id="adm" type="button" hidden>Turnierleitung</button>
 </div></nav>
 <section id="next" class="band" style="padding-block:20px"><div class="wrap" id="nx"></div></section>
-<section id="gruppen" class="band gp"><div class="wrap"><h2>Gruppenphase</h2><div class="gpg"><div><div class="gg" id="gg"></div><p class="note">Wertung: Punkte (Sieg 3, Unentschieden 1), dann Tordifferenz, dann erzielte Tore. Gelb markiert: weiter in die K.-o.-Runde.</p></div><div id="plan"><div id="pl"></div></div></div></div></section>
-<section id="baum" class="band" style="padding-top:0"><div class="wrap"><h2>K.-o.-Runde</h2><div class="scroll"><div id="br"><svg id="brl"></svg><div id="brc"></div></div></div><p class="note" id="brn"></p><div id="plko"></div></div></section>
+<section id="gruppen" class="band gp"><div class="wrap"><h2>Gruppenphase</h2><div class="gpg"><div><div class="gg" id="gg"></div></div><div id="plan"><div id="pl"></div></div></div></div></section>
+<section id="baum" class="band" style="padding-top:0"><div class="wrap"><h2>K.-o.-Runde</h2><div class="scroll"><div id="br"><svg id="brl"></svg><div id="brc"></div></div></div><p class="note" id="brn" hidden></p><div id="plko"></div></div></section>
 <section id="login" class="band" hidden><div class="wrap"><h2>Turnierleitung</h2><form id="lf" class="lform"><label>E-Mail<input id="lmail" type="email" autocomplete="username" required></label><label>Passwort<input id="lpw" type="password" autocomplete="current-password" required></label><button class="pri" type="submit">Anmelden</button></form><p id="lmsg" class="note" role="status"></p></div></section>
 <section id="admin" class="band" hidden><div class="wrap">
   <h2>Turnierleitung</h2>
@@ -227,7 +227,6 @@ footer{color:var(--mu);font-size:14px;border-top:1px solid var(--ln)}
   </div>
   <p class="note">Ergebnisse trägst du direkt im Spielplan ein. Sie werden sofort gespeichert und alle mit dem Link sehen sie live. Bei Unentschieden in der K.-o.-Runde erscheint ein Feld für die 9-Meter: Dort trägst du ein, wie viele 9-Meter jedes Team getroffen hat.</p>
 </div></section>
-<footer class="band" style="padding-block:20px"><div class="wrap">Winter Cup 2026 · Anmeldung per DM · Tabellen und Turnierbaum rechnen sich automatisch aus den Ergebnissen.</div></footer>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -386,8 +385,7 @@ function renderPlan(){
   /* K.-o.-Spiele: fuer Zuschauer reicht der Turnierbaum, die Liste braucht nur die Turnierleitung zum Eintragen */
   $("#plko").innerHTML=admin&&kos.length?'<h3 style="margin:28px 0 6px">K.-o.-Spiele eintragen</h3>'+kos.map((s,j)=>row(s,X.nG+j,false)).join(""):"";
   el.innerHTML=(X.byField&&grp.length?'<div class="slot hd"><div></div><div class="games">'+X.G.map((g,gi)=>'<div>Feld '+(gi+1)+' · Gruppe '+g+'</div>').join("")+'</div></div>':"")+
-    grp.map((s,i)=>row(s,i,X.byField)).join("")+
-    '<p class="note">Voraussichtliches Ende gegen '+X.end+' Uhr · '+cfg().dur+' Minuten pro Spiel, '+cfg().pause+' Minuten Wechselpause'+(X.slots.length>X.nG&&X.nG?', '+X.koGap+' Minuten Pause vor der K.-o.-Runde':'')+'.</p>';
+    grp.map((s,i)=>row(s,i,X.byField)).join("");
 }
 function game(m){
   const h=teamOf(m.h),a=teamOf(m.a),r=score(m,h,a),sid="s-"+m.id;let mid;
