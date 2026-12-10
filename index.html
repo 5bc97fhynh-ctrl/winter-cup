@@ -105,6 +105,28 @@ td.pts{font-weight:700}
 /* Spielplan */
 .slot{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--ln)}
 .slot .tm{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:34px;line-height:1}
+/* Gruppenphase: Tabellen links, Spielplan rechts – auf grossen Bildschirmen alles in einem Fenster */
+.gpg{display:grid;gap:28px}
+.slot.hd{display:none}
+@media(min-width:700px){#pl.two .games{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.slot.hd{display:grid;padding:0 0 6px;border-top:0;color:var(--mu);font-size:13px;font-weight:700;text-transform:uppercase}}
+@media(min-width:1000px){
+  .gp{padding-block:20px}
+  .gp h2{font-size:30px;margin-bottom:8px}
+  .gpg{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);align-items:start}
+  .gp .gg{grid-template-columns:minmax(0,1fr);gap:12px}
+  .gp .gt{padding:10px 14px}
+  .gp .gt h3{font-size:19px;margin-bottom:2px}
+  .gp table{line-height:1.3}.gp td{padding:4px 6px}.gp th{padding:2px 6px}
+  .gp .note{font-size:13px;margin-top:6px}
+  .gp .slot{grid-template-columns:58px minmax(0,1fr);gap:10px;padding:3px 0;align-items:center}
+  .gp .slot .tm{font-size:22px}
+  .gp .games{gap:8px}
+  .gp .game{padding:2px 10px;border-radius:10px;line-height:1.3}
+  .gp #pl.two .game small{display:none}
+  .gp .gl{margin-top:0}
+  .gp .sc{font-size:20px;line-height:1.2}
+  .gp .tn{font-size:15px}
+}
 .slot.now .tm{color:var(--gold)}
 .games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
 .game{background:var(--s1);border:1px solid var(--ln);border-radius:14px;padding:10px 14px}
@@ -161,13 +183,12 @@ footer{color:var(--mu);font-size:14px;border-top:1px solid var(--ln)}
 </header>
 <template id="trophy"><svg viewBox="0 0 120 120" aria-label="Pokal"><defs><linearGradient id="gd" x1="0" x2="1"><stop offset="0" stop-color="#c9971c"/><stop offset=".45" stop-color="#ffe37a"/><stop offset="1" stop-color="#d9a62a"/></linearGradient></defs><path d="M36 16h48v26c0 17-11 29-24 29S36 59 36 42z" fill="url(#gd)"/><path d="M36 24H20c0 18 9 26 18 27M84 24h16c0 18-9 26-18 27" fill="none" stroke="#e5b53a" stroke-width="6" stroke-linecap="round"/><path d="M54 70h12v16H54z" fill="#d9a62a"/><path d="M42 86h36l4 12H38z" fill="url(#gd)"/><rect x="32" y="98" width="56" height="12" rx="3" fill="#6b3d1c"/><path d="M48 20h6v40c-4-4-6-10-6-18z" fill="#fff" opacity=".35"/></svg></template>
 <nav aria-label="Bereiche"><div class="wrap">
-  <a href="#baum">Turnierbaum</a><a href="#gruppen">Gruppen</a><a href="#plan">Spielplan</a>
+  <a href="#gruppen">Gruppenphase</a><a href="#baum">K.-o.-Runde</a>
   <button id="adm" type="button" hidden>Turnierleitung</button>
 </div></nav>
 <section id="next" class="band" style="padding-block:20px"><div class="wrap" id="nx"></div></section>
-<section id="baum" class="band"><div class="wrap"><h2>Turnierbaum</h2><div class="scroll"><div id="br"><svg id="brl"></svg><div id="brc"></div></div></div><p class="note" id="brn"></p></div></section>
-<section id="gruppen" class="band" style="padding-top:0"><div class="wrap"><h2>Gruppen</h2><div class="gg" id="gg"></div><p class="note">Wertung: Punkte (Sieg 3, Unentschieden 1), dann Tordifferenz, dann erzielte Tore. Gelb markiert: weiter in die K.-o.-Runde.</p></div></section>
-<section id="plan" class="band" style="padding-top:0"><div class="wrap"><h2>Spielplan</h2><div id="pl"></div></div></section>
+<section id="gruppen" class="band gp"><div class="wrap"><h2>Gruppenphase</h2><div class="gpg"><div><div class="gg" id="gg"></div><p class="note">Wertung: Punkte (Sieg 3, Unentschieden 1), dann Tordifferenz, dann erzielte Tore. Gelb markiert: weiter in die K.-o.-Runde.</p></div><div id="plan"><div id="pl"></div></div></div></div></section>
+<section id="baum" class="band" style="padding-top:0"><div class="wrap"><h2>K.-o.-Runde</h2><div class="scroll"><div id="br"><svg id="brl"></svg><div id="brc"></div></div></div><p class="note" id="brn"></p><div id="plko"></div></div></section>
 <section id="login" class="band" hidden><div class="wrap"><h2>Turnierleitung</h2><form id="lf" class="lform"><label>E-Mail<input id="lmail" type="email" autocomplete="username" required></label><label>Passwort<input id="lpw" type="password" autocomplete="current-password" required></label><button class="pri" type="submit">Anmelden</button></form><p id="lmsg" class="note" role="status"></p></div></section>
 <section id="admin" class="band" hidden><div class="wrap">
   <h2>Turnierleitung</h2>
@@ -259,7 +280,7 @@ function build(){
   const step=(+c.dur||10)+(+c.pause||0),t0=mins(c.start),byId={};
   const gEnd=t0+nG*step-(+c.pause||0),koT=c.koStart?Math.max(mins(c.koStart),gEnd):gEnd+(+c.koBreak||0),kb=nG?koT-(t0+nG*step):0;
   slots.forEach((s,i)=>s.forEach((m,j)=>{m.time=hm(t0+i*step+(i>=nG?kb:0));m.field=m.field||j+1;byId[m.id]=m}));
-  const ctx={gs,G,slots,nG,ko,byId,koGap:koT-gEnd,end:hm(t0+slots.length*step-(+c.pause||0)+(slots.length>nG?kb:0))};
+  const ctx={gs,G,F,byField:G.length>1&&G.length===F,slots,nG,ko,byId,koGap:koT-gEnd,end:hm(t0+slots.length*step-(+c.pause||0)+(slots.length>nG?kb:0))};
   ctx.tab={};
   for(const g of G){
     const rows=new Map(gs[g].map(t=>[t.id,{t,sp:0,s:0,u:0,n:0,gf:0,ga:0,pts:0}]));let ms=0,pl=0;
@@ -347,7 +368,13 @@ function renderGroups(){
 function renderPlan(){
   const el=$("#pl");if(!X.slots.length){el.innerHTML='<p class="empty">Der Spielplan entsteht automatisch, sobald Teams eingetragen sind.</p>';return}
   const nowI=X.slots.findIndex(s=>s.some(m=>!played(m)));
-  el.innerHTML=X.slots.map((s,i)=>'<div class="slot'+(i===nowI?" now":"")+'"><div class="tm">'+s[0].time+'</div><div class="games">'+s.map(game).join("")+'</div></div>').join("")+
+  const row=(s,i,two)=>'<div class="slot'+(i===nowI?" now":"")+'"><div class="tm">'+s[0].time+'</div><div class="games">'+(two?X.G.map((g,gi)=>{const m=s.find(x=>x.field===gi+1);return m?game(m):'<div></div>'}).join(""):s.map(game).join(""))+'</div></div>';
+  const grp=X.slots.slice(0,X.nG),kos=X.slots.slice(X.nG);
+  el.classList.toggle("two",!!X.byField);
+  /* K.-o.-Spiele: fuer Zuschauer reicht der Turnierbaum, die Liste braucht nur die Turnierleitung zum Eintragen */
+  $("#plko").innerHTML=admin&&kos.length?'<h3 style="margin:28px 0 6px">K.-o.-Spiele eintragen</h3>'+kos.map((s,j)=>row(s,X.nG+j,false)).join(""):"";
+  el.innerHTML=(X.byField&&grp.length?'<div class="slot hd"><div></div><div class="games">'+X.G.map((g,gi)=>'<div>Feld '+(gi+1)+' · Gruppe '+g+'</div>').join("")+'</div></div>':"")+
+    grp.map((s,i)=>row(s,i,X.byField)).join("")+
     '<p class="note">Voraussichtliches Ende gegen '+X.end+' Uhr · '+cfg().dur+' Minuten pro Spiel, '+cfg().pause+' Minuten Wechselpause'+(X.slots.length>X.nG&&X.nG?', '+X.koGap+' Minuten Pause vor der K.-o.-Runde':'')+'.</p>';
 }
 function game(m){
