@@ -48,6 +48,8 @@ input,select{min-height:44px;font-size:16px;background:#070d26;border:1px solid 
 .fact small{display:block;color:var(--mu);font-size:13px}
 .fact b{font-size:18px}
 .fact.prize b{color:var(--gold)}
+.fact.partner{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding-block:8px}
+.fact.partner img{width:64px;height:64px;flex:none}
 #status{grid-column:1/-1;color:var(--mu);font-size:14px;display:flex;align-items:center;gap:8px}
 #status i{width:9px;height:9px;border-radius:50%;background:var(--mu);flex:none}
 #status.live i{background:var(--live);box-shadow:0 0 0 4px rgba(255,107,90,.2)}
@@ -150,8 +152,9 @@ footer{color:var(--mu);font-size:14px;border-top:1px solid var(--ln)}
     <div class="facts">
       <div class="fact"><small>Datum</small><b>Sonntag, 27.12.2026</b></div>
       <div class="fact"><small>Ort</small><b>Bolzerei, Konsul-Smidt-Straße 18a, Bremen</b></div>
-      <div class="fact"><small>Check-in und Anpfiff</small><b id="f-time">12:45 Uhr und 14:00 Uhr</b></div>
+      <div class="fact"><small>Check-in und Eröffnung</small><b id="f-time">12:45 Uhr und 13:45 Uhr</b></div>
       <div class="fact prize"><small>Modus 4+1</small><b>1000 € Preisgeld</b></div>
+      <div class="fact partner"><img src="logo-wichmann.png" alt="" width="64" height="64"><div><small>Offizieller Partner</small><b>Fahrschule Wichmann</b></div></div>
       <div id="status"><i></i><span id="st">Lädt …</span></div>
     </div>
   </div>
@@ -177,7 +180,8 @@ footer{color:var(--mu);font-size:14px;border-top:1px solid var(--ln)}
         <label>Gruppen<select id="c-groups"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
         <label>Felder<select id="c-fields"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
         <label>Check-in<input id="c-checkin" type="time"></label>
-        <label>Anpfiff<input id="c-start" type="time"></label>
+        <label>Eröffnung<input id="c-open" type="time"></label>
+        <label>Erstes Spiel<input id="c-start" type="time"></label>
         <label>Spielzeit (Min.)<input id="c-dur" type="number" min="3" max="40" inputmode="numeric"></label>
         <label>Pause zwischen Spielen (Min.)<input id="c-pause" type="number" min="0" max="20" inputmode="numeric"></label>
         <label>K.-o.-Runde ab<select id="c-ko"><option value="vf">Viertelfinale</option><option value="hf">Halbfinale</option></select></label>
@@ -190,7 +194,7 @@ footer{color:var(--mu);font-size:14px;border-top:1px solid var(--ln)}
       <div id="msg" role="status"></div>
     </div>
   </div>
-  <p class="note">Ergebnisse trägst du direkt im Spielplan ein. Sie werden sofort gespeichert und alle mit dem Link sehen sie live. Bei Unentschieden in der K.-o.-Runde erscheint ein Feld für das Elfmeterschießen.</p>
+  <p class="note">Ergebnisse trägst du direkt im Spielplan ein. Sie werden sofort gespeichert und alle mit dem Link sehen sie live. Bei Unentschieden in der K.-o.-Runde erscheint ein Feld für die 9-Meter: Dort trägst du ein, wie viele 9-Meter jedes Team getroffen hat.</p>
 </div></section>
 <footer class="band" style="padding-block:20px"><div class="wrap">Winter Cup 2026 · Anmeldung per DM · Tabellen und Turnierbaum rechnen sich automatisch aus den Ergebnissen.</div></footer>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -200,7 +204,7 @@ footer{color:var(--mu);font-size:14px;border-top:1px solid var(--ln)}
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const CFG0={start:"14:00",checkin:"12:45",dur:8,pause:2,koBreak:20,koStart:"16:50",ko:"vf",hfSeq:true,fields:2,groups:2,third:true};
+const CFG0={start:"14:00",checkin:"12:45",open:"13:45",dur:8,pause:2,koBreak:20,koStart:"16:50",ko:"vf",hfSeq:true,fields:2,groups:2,third:true};
 const L="ABCD";
 const NAME={vf1:"VF 1",vf2:"VF 2",vf3:"VF 3",vf4:"VF 4",hf1:"HF 1",hf2:"HF 2",f:"Finale",p3:"Platz 3"};
 const PH=id=>id.startsWith("vf")?"Viertelfinale":id.startsWith("hf")?"Halbfinale":id==="f"?"Finale":"Spiel um Platz 3";
@@ -215,6 +219,11 @@ const mins=s=>{const [h,m]=String(s||"14:00").split(":").map(Number);return (h||
 function groupsOf(){const G=Math.max(1,Math.min(4,+cfg().groups||1)),o={};for(let i=0;i<G;i++)o[L[i]]=[];for(const t of S.teams)(o[t.g]||o.A).push(t);return o}
 function rr(ts){const a=ts.slice();if(a.length%2)a.push(null);const n=a.length,R=[];for(let r=0;r<n-1;r++){const ps=[];for(let i=0;i<n/2;i++){const x=a[i],y=a[n-1-i];if(x&&y)ps.push(r%2?[y,x]:[x,y])}R.push(ps);a.splice(1,0,a.pop())}return R}
 function schedule(q,F){const out=[];let prev=new Set();q=q.slice();while(q.length){const slot=[],used=new Set();for(const pass of [0,1]){for(let i=0;i<q.length&&slot.length<F;){const m=q[i],ids=[m.h.t.id,m.a.t.id];if(ids.some(x=>used.has(x))||(pass===0&&ids.some(x=>prev.has(x)))){i++;continue}slot.push(m);ids.forEach(x=>used.add(x));q.splice(i,1)}}out.push(slot);prev=used}return out}
+/* Reihenfolge, in der kein Team zwei Spiele direkt hintereinander hat */
+function order(ms){const n=ms.length,used=ms.map(()=>false),out=[];let steps=0;
+  const ok=(a,b)=>!b||![a.h.t.id,a.a.t.id].some(x=>x===b.h.t.id||x===b.a.t.id);
+  const go=()=>{if(out.length===n)return true;if(++steps>20000)return false;for(let i=0;i<n;i++){if(used[i]||!ok(ms[i],out[out.length-1]))continue;used[i]=true;out.push(ms[i]);if(go())return true;out.pop();used[i]=false}return false};
+  return go()?out:ms}
 function koPlan(G,gs){
   const n=G.length,R={rounds:[],f:null,p3:null},sz=G.map(g=>gs[g].length);
   if(!S.teams.length||sz.some(x=>x<2))return R;
@@ -239,12 +248,17 @@ function build(){
   const per=G.map(g=>rr(gs[g]).map(r=>r.map(([h,a])=>({id:"g-"+[h.id,a.id].sort().join("-"),g,ph:"Gruppe "+g,h:{t:h},a:{t:a}}))));
   const q=[],mr=Math.max(0,...per.map(p=>p.length));
   for(let r=0;r<mr;r++)for(const p of per)if(p[r])q.push(...p[r]);
-  const slots=schedule(q,F),nG=slots.length,ko=koPlan(G,gs);
+  /* Bei gleich vielen Gruppen wie Feldern: Gruppe A immer auf Feld 1, Gruppe B auf Feld 2 … */
+  let slots;
+  if(G.length>1&&G.length===F){const sq=per.map(p=>order(p.flat())),n=Math.max(0,...sq.map(x=>x.length));slots=[];
+    for(let i=0;i<n;i++){const s=[];sq.forEach((x,gi)=>{if(x[i]){x[i].field=gi+1;s.push(x[i])}});slots.push(s)}}
+  else slots=schedule(q,F);
+  const nG=slots.length,ko=koPlan(G,gs);
   ko.rounds.forEach(rd=>{const f=rd[0].id.startsWith("hf")&&c.hfSeq?1:F;for(let i=0;i<rd.length;i+=f)slots.push(rd.slice(i,i+f))});
   if(ko.p3)slots.push([ko.p3]);if(ko.f)slots.push([ko.f]);
   const step=(+c.dur||10)+(+c.pause||0),t0=mins(c.start),byId={};
   const gEnd=t0+nG*step-(+c.pause||0),koT=c.koStart?Math.max(mins(c.koStart),gEnd):gEnd+(+c.koBreak||0),kb=nG?koT-(t0+nG*step):0;
-  slots.forEach((s,i)=>s.forEach((m,j)=>{m.time=hm(t0+i*step+(i>=nG?kb:0));m.field=j+1;byId[m.id]=m}));
+  slots.forEach((s,i)=>s.forEach((m,j)=>{m.time=hm(t0+i*step+(i>=nG?kb:0));m.field=m.field||j+1;byId[m.id]=m}));
   const ctx={gs,G,slots,nG,ko,byId,koGap:koT-gEnd,end:hm(t0+slots.length*step-(+c.pause||0)+(slots.length>nG?kb:0))};
   ctx.tab={};
   for(const g of G){
@@ -277,7 +291,7 @@ const played=m=>!!outcome(m);
 function render(){
   const f=document.activeElement&&document.activeElement.id;
   X=build();const c=cfg();
-  $("#f-time").textContent=hm(mins(c.checkin))+" Uhr und "+hm(mins(c.start))+" Uhr";
+  $("#f-time").textContent=hm(mins(c.checkin))+" Uhr und "+hm(mins(c.open))+" Uhr";
   const st=$("#status");st.className=online?"live":"";
   $("#st").textContent=!loaded?"Lädt …":online?"Live: Ergebnisse aktualisieren sich automatisch"+(S.upd?" · Stand "+hm(new Date(S.upd).getHours()*60+new Date(S.upd).getMinutes())+" Uhr":""):(FB?"Verbindung wird aufgebaut …":"Wird eingerichtet");
   $("#adm").hidden=!user||readOnly;$("#login").hidden=!!user||location.hash!=="#leitung"||!FB;$("#adm").classList.toggle("on",admin);$("#adm").textContent=admin?"Fertig":"Turnierleitung";
@@ -303,7 +317,7 @@ function card(m){
   const row=(rf,t,v)=>'<div class="mr'+(t&&wid===t.id?" win":"")+'">'+'<span>'+teamHtml(rf)+'</span><b>'+(v==null?"":v)+'</b></div>';
   return '<div class="mc'+(m.id==="f"?" fin":"")+'" id="mc-'+m.id+'"'+(from.length&&m.id!=="p3"?' data-from="'+from.join(",")+'"':"")+'>'+
     '<div class="mh"><b>'+NAME[m.id]+'</b><span>'+m.time+' · Feld '+m.field+'</span></div>'+row(m.h,h,r&&r.h)+row(m.a,a,r&&r.a)+
-    (r&&r.h===r.a&&r.ph!=null&&r.pa!=null?'<div class="pen">n. E. '+r.ph+':'+r.pa+'</div>':"")+'</div>';
+    (r&&r.h===r.a&&r.ph!=null&&r.pa!=null?'<div class="pen">9-Meter '+r.ph+':'+r.pa+'</div>':"")+'</div>';
 }
 function renderBracket(){
   const k=X.ko,el=$("#brc");
@@ -314,7 +328,7 @@ function renderBracket(){
   h+='<div class="col"><h3>Finale</h3><div class="colst" style="min-height:'+H+'px;justify-content:center">'+card(k.f)+(k.p3?'<div class="p3lab">Spiel um Platz 3</div>'+card(k.p3):"")+'</div></div>';
   el.innerHTML=h;
   const n=X.G.length;
-  $("#brn").textContent=n===3?"Bei 3 Gruppen kommen die zwei besten Gruppendritten ins Viertelfinale dazu.":"Die Namen erscheinen, sobald alle Spiele einer Gruppe eingetragen sind.";
+  $("#brn").textContent=(n===3?"Bei 3 Gruppen kommen die zwei besten Gruppendritten ins Viertelfinale dazu.":"Die Namen erscheinen, sobald alle Spiele einer Gruppe eingetragen sind.")+" Unentschieden im K.-o.: Jedes Team schießt zuerst drei 9-Meter. Steht es danach noch unentschieden, schießt jedes Team einen weiteren – so lange, bis es eine Entscheidung gibt.";
 }
 function lines(){
   const box=$("#br"),svg=$("#brl");const B=box.getBoundingClientRect();let p="";
@@ -341,9 +355,9 @@ function game(m){
   if(admin&&h&&a){
     const v=x=>x==null?"":x;
     mid='<div class="inp"><input id="'+sid+'-h" data-m="'+m.id+'" type="number" min="0" inputmode="numeric" aria-label="Tore '+esc(h.name)+'" value="'+v(r&&r.h)+'"><b>:</b><input id="'+sid+'-a" data-m="'+m.id+'" type="number" min="0" inputmode="numeric" aria-label="Tore '+esc(a.name)+'" value="'+v(r&&r.a)+'"></div>';
-    if(m.ko&&r&&r.h===r.a)mid+='</div><div class="penrow">Elfmeter <input id="'+sid+'-ph" data-m="'+m.id+'" type="number" min="0" inputmode="numeric" aria-label="Elfmeter '+esc(h.name)+'" value="'+v(r.ph)+'"> : <input id="'+sid+'-pa" data-m="'+m.id+'" type="number" min="0" inputmode="numeric" aria-label="Elfmeter '+esc(a.name)+'" value="'+v(r.pa)+'">';
+    if(m.ko&&r&&r.h===r.a)mid+='</div><div class="penrow">9-Meter <input id="'+sid+'-ph" data-m="'+m.id+'" type="number" min="0" inputmode="numeric" aria-label="9-Meter '+esc(h.name)+'" value="'+v(r.ph)+'"> : <input id="'+sid+'-pa" data-m="'+m.id+'" type="number" min="0" inputmode="numeric" aria-label="9-Meter '+esc(a.name)+'" value="'+v(r.pa)+'">';
   }else mid='<span class="sc'+(r?"":" open")+'">'+(r?r.h+' : '+r.a:'– : –')+'</span>';
-  const pen=!admin&&r&&m.ko&&r.h===r.a&&r.ph!=null?'<div class="penrow">n. E. '+r.ph+' : '+r.pa+'</div>':"";
+  const pen=!admin&&r&&m.ko&&r.h===r.a&&r.ph!=null?'<div class="penrow">9-Meter '+r.ph+' : '+r.pa+'</div>':"";
   return '<div class="game"><small>Feld '+m.field+' · '+esc(m.ph)+'</small><div class="gl"><span class="tn">'+teamHtml(m.h)+'</span>'+mid+'<span class="tn a">'+teamHtml(m.a)+'</span></div>'+pen+'</div>';
 }
 function renderAdmin(){
@@ -353,6 +367,7 @@ function renderAdmin(){
   const c=cfg();
   if(document.activeElement?.id!=="c-start")$("#c-start").value=c.start;
   if(document.activeElement?.id!=="c-checkin")$("#c-checkin").value=c.checkin;
+  if(document.activeElement?.id!=="c-open")$("#c-open").value=c.open;
   $("#c-groups").value=c.groups;$("#c-fields").value=c.fields;$("#c-dur").value=c.dur;$("#c-pause").value=c.pause;$("#c-koBreak").value=c.koBreak;if(document.activeElement?.id!=="c-koStart")$("#c-koStart").value=c.koStart||"";$("#c-ko").value=c.ko;$("#c-third").checked=!!c.third;$("#c-hfSeq").checked=!!c.hfSeq;
 }
 
@@ -383,7 +398,7 @@ document.addEventListener("change",e=>{
   if(t.dataset.t){const tm=S.teams.find(x=>x.id===t.dataset.t),v=t.value.trim();if(tm&&v&&v!==tm.name){tm.name=v;save()}return}
   if(t.dataset.tg){const tm=S.teams.find(x=>x.id===t.dataset.tg);if(tm){tm.g=t.value;save()}return}
   if(t.id&&t.id.startsWith("c-")){const k=t.id.slice(2);S.cfg={...cfg()};
-    if(k==="third"||k==="hfSeq")S.cfg[k]=t.checked;else if(k==="koStart")S.cfg.koStart=t.value||"";else if(k==="start"||k==="checkin"||k==="ko"){if(t.value)S.cfg[k]=t.value}else{const v=num(t.value);if(v!=null)S.cfg[k]=v}
+    if(k==="third"||k==="hfSeq")S.cfg[k]=t.checked;else if(k==="koStart")S.cfg.koStart=t.value||"";else if(k==="start"||k==="checkin"||k==="open"||k==="ko"){if(t.value)S.cfg[k]=t.value}else{const v=num(t.value);if(v!=null)S.cfg[k]=v}
     if(k==="groups"){const G=L.slice(0,S.cfg.groups);S.teams.forEach((x,i)=>{if(!G.includes(x.g))x.g=G[i%G.length]})}
     save()}
 });
