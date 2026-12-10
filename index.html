@@ -210,7 +210,7 @@ const NAME={vf1:"VF 1",vf2:"VF 2",vf3:"VF 3",vf4:"VF 4",hf1:"HF 1",hf2:"HF 2",f:
 const PH=id=>id.startsWith("vf")?"Viertelfinale":id.startsWith("hf")?"Halbfinale":id==="f"?"Finale":"Spiel um Platz 3";
 let S={teams:[],cfg:{...CFG0},res:{}};
 let user=null,ref=null,online=false,canEdit=null,readOnly=false,admin=false,saving=false,pending=false,loaded=false;
-let X=null;
+let X=null;const draft={};
 const cfg=()=>({...CFG0,...(S.cfg||{})});
 const num=v=>v===""||v==null||isNaN(+v)?null:Math.max(0,Math.floor(+v));
 const hm=m=>String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
@@ -353,8 +353,8 @@ function renderPlan(){
 function game(m){
   const h=teamOf(m.h),a=teamOf(m.a),r=score(m,h,a),sid="s-"+m.id;let mid;
   if(admin&&h&&a){
-    const v=x=>x==null?"":x;
-    mid='<div class="inp"><input id="'+sid+'-h" data-m="'+m.id+'" type="number" min="0" inputmode="numeric" aria-label="Tore '+esc(h.name)+'" value="'+v(r&&r.h)+'"><b>:</b><input id="'+sid+'-a" data-m="'+m.id+'" type="number" min="0" inputmode="numeric" aria-label="Tore '+esc(a.name)+'" value="'+v(r&&r.a)+'"></div>';
+    const v=x=>x==null?"":x,d=draft[m.id]||{};
+    mid='<div class="inp"><input id="'+sid+'-h" data-m="'+m.id+'" type="number" min="0" inputmode="numeric" aria-label="Tore '+esc(h.name)+'" value="'+v(r?r.h:d.h)+'"><b>:</b><input id="'+sid+'-a" data-m="'+m.id+'" type="number" min="0" inputmode="numeric" aria-label="Tore '+esc(a.name)+'" value="'+v(r?r.a:d.a)+'"></div>';
     if(m.ko&&r&&r.h===r.a)mid+='</div><div class="penrow">9-Meter <input id="'+sid+'-ph" data-m="'+m.id+'" type="number" min="0" inputmode="numeric" aria-label="9-Meter '+esc(h.name)+'" value="'+v(r.ph)+'"> : <input id="'+sid+'-pa" data-m="'+m.id+'" type="number" min="0" inputmode="numeric" aria-label="9-Meter '+esc(a.name)+'" value="'+v(r.pa)+'">';
   }else mid='<span class="sc'+(r?"":" open")+'">'+(r?r.h+' : '+r.a:'– : –')+'</span>';
   const pen=!admin&&r&&m.ko&&r.h===r.a&&r.ph!=null?'<div class="penrow">9-Meter '+r.ph+' : '+r.pa+'</div>':"";
@@ -387,7 +387,10 @@ function setScore(mid){
   const m=X.byId[mid];if(!m)return;const h=teamOf(m.h),a=teamOf(m.a);if(!h||!a)return;
   const g=s=>{const e=document.getElementById("s-"+mid+"-"+s);return e?num(e.value):null};
   const r={hid:h.id,aid:a.id,h:g("h"),a:g("a"),ph:g("ph"),pa:g("pa")};
-  if(r.h==null||r.a==null){delete S.res[mid]}else{if(r.h!==r.a||!m.ko){r.ph=null;r.pa=null}S.res[mid]=r}
+  /* Halb eingetragenes Ergebnis (nur eine Seite) nur lokal merken, damit die Zahl nicht verschwindet */
+  if(r.h==null||r.a==null){if(r.h==null&&r.a==null)delete draft[mid];else draft[mid]={h:r.h,a:r.a};
+    if(S.res[mid]){delete S.res[mid];save()}else render();return}
+  delete draft[mid];if(r.h!==r.a||!m.ko){r.ph=null;r.pa=null}S.res[mid]=r;
   save();
 }
 const uid=()=>"t"+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
