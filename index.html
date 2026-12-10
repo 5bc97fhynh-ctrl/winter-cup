@@ -127,7 +127,11 @@ td.pts{font-weight:700}
   .gp .sc{font-size:20px;line-height:1.2}
   .gp .tn{font-size:15px}
 }
-.slot.now .tm{color:var(--gold)}
+/* Aktuelle Spiele: Uhrzeit gelb hinterlegt, Spiele gelb umrandet */
+.slot.now .tm{background:var(--gold);color:#0a1230;border-radius:10px;padding:4px 6px;text-align:center;align-self:start}
+.slot.now .game{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.mc.now{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.mc.now .mh span{color:#0a1230;background:var(--gold);border-radius:6px;padding:0 6px;font-weight:700}
 .games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
 .game{background:var(--s1);border:1px solid var(--ln);border-radius:14px;padding:10px 14px}
 .game small{color:var(--mu);font-size:13px}
@@ -311,7 +315,7 @@ const played=m=>!!outcome(m);
 /* ---------- Darstellung ---------- */
 function render(){
   const f=document.activeElement&&document.activeElement.id;
-  X=build();const c=cfg();
+  X=build();X.nowI=X.slots.findIndex(s=>s.some(m=>!played(m)));const c=cfg();
   $("#f-time").textContent=hm(mins(c.checkin))+" Uhr und "+hm(mins(c.open))+" Uhr";
   const st=$("#status");st.className=online?"live":"";
   $("#st").textContent=!loaded?"Lädt …":online?"Live: Ergebnisse aktualisieren sich automatisch"+(S.upd?" · Stand "+hm(new Date(S.upd).getHours()*60+new Date(S.upd).getMinutes())+" Uhr":""):(FB?"Verbindung wird aufgebaut …":"Wird eingerichtet");
@@ -336,7 +340,8 @@ function card(m){
   const o=outcome(m),h=teamOf(m.h),a=teamOf(m.a),r=score(m,h,a),wid=o&&o.w?o.w.id:null;
   const from=[m.h,m.a].filter(x=>x.k==="win").map(x=>x.m);
   const row=(rf,t,v)=>'<div class="mr'+(t&&wid===t.id?" win":"")+'">'+'<span>'+teamHtml(rf)+'</span><b>'+(v==null?"":v)+'</b></div>';
-  return '<div class="mc'+(m.id==="f"?" fin":"")+'" id="mc-'+m.id+'"'+(from.length&&m.id!=="p3"?' data-from="'+from.join(",")+'"':"")+'>'+
+  const now=X.nowI>=0&&X.slots[X.nowI].includes(m);
+  return '<div class="mc'+(m.id==="f"?" fin":"")+(now?" now":"")+'" id="mc-'+m.id+'"'+(from.length&&m.id!=="p3"?' data-from="'+from.join(",")+'"':"")+'>'+
     '<div class="mh"><b>'+NAME[m.id]+'</b><span>'+m.time+' · Feld '+m.field+'</span></div>'+row(m.h,h,r&&r.h)+row(m.a,a,r&&r.a)+
     (r&&r.h===r.a&&r.ph!=null&&r.pa!=null?'<div class="pen">9-Meter '+r.ph+':'+r.pa+'</div>':"")+'</div>';
 }
@@ -367,7 +372,7 @@ function renderGroups(){
 }
 function renderPlan(){
   const el=$("#pl");if(!X.slots.length){el.innerHTML='<p class="empty">Der Spielplan entsteht automatisch, sobald Teams eingetragen sind.</p>';return}
-  const nowI=X.slots.findIndex(s=>s.some(m=>!played(m)));
+  const nowI=X.nowI;
   const row=(s,i,two)=>'<div class="slot'+(i===nowI?" now":"")+'"><div class="tm">'+s[0].time+'</div><div class="games">'+(two?X.G.map((g,gi)=>{const m=s.find(x=>x.field===gi+1);return m?game(m):'<div></div>'}).join(""):s.map(game).join(""))+'</div></div>';
   const grp=X.slots.slice(0,X.nG),kos=X.slots.slice(X.nG);
   el.classList.toggle("two",!!X.byField);
