@@ -282,6 +282,9 @@ footer{color:var(--mu);font-size:14px;border-top:1px solid var(--ln)}
         <label>K.-o.-Runde ab<select id="c-ko"><option value="vf">Viertelfinale</option><option value="hf">Halbfinale</option></select></label>
         <label>K.-o.-Start (leer = nach Pause)<input id="c-koStart" type="time"></label>
         <label>Pause vor K.-o. (Min.)<input id="c-koBreak" type="number" min="0" max="90" inputmode="numeric"></label>
+        <label>Halbfinale ab (leer = direkt danach)<input id="c-hfStart" type="time"></label>
+        <label>Platz 3 um (leer = direkt danach)<input id="c-p3Start" type="time"></label>
+        <label>Finale um (leer = direkt danach)<input id="c-fStart" type="time"></label>
         <label class="ck"><input id="c-hfSeq" type="checkbox">Halbfinals nacheinander (nicht gleichzeitig)</label>
         <label class="ck"><input id="c-third" type="checkbox">Spiel um Platz 3</label>
       </div>
@@ -352,8 +355,10 @@ function build(){
   if(ko.p3)slots.push([ko.p3]);if(ko.f)slots.push([ko.f]);
   const step=(+c.dur||10)+(+c.pause||0),t0=mins(c.start),byId={};
   const gEnd=t0+nG*step-(+c.pause||0),koT=c.koStart?Math.max(mins(c.koStart),gEnd):gEnd+(+c.koBreak||0),kb=nG?koT-(t0+nG*step):0;
-  slots.forEach((s,i)=>s.forEach((m,j)=>{m.time=hm(t0+i*step+(i>=nG?kb:0));m.field=m.field||j+1;byId[m.id]=m}));
-  const ctx={gs,G,F,byField:G.length>1&&G.length===F,slots,nG,ko,byId,koGap:koT-gEnd,end:hm(t0+slots.length*step-(+c.pause||0)+(slots.length>nG?kb:0))};
+  /* Feste Startzeiten fuer Halbfinale, Platz 3 und Finale; nie bevor das vorige Spiel zu Ende ist */
+  const fix=id=>id==="hf1"?c.hfStart:id==="p3"?c.p3Start:id==="f"?c.fStart:"";let last=null;
+  slots.forEach((s,i)=>{let T=i<=nG||last==null?t0+i*step+(i>=nG?kb:0):last+step;const w=fix(s[0].id);if(w)T=Math.max(mins(w),last==null?0:last+(+c.dur||10));last=T;s.forEach((m,j)=>{m.time=hm(T);m.field=m.field||j+1;byId[m.id]=m})});
+  const ctx={gs,G,F,byField:G.length>1&&G.length===F,slots,nG,ko,byId,koGap:koT-gEnd,end:hm(last==null?t0:last+(+c.dur||10))};
   ctx.tab={};
   for(const g of G){
     const rows=new Map(gs[g].map(t=>[t.id,{t,sp:0,s:0,u:0,n:0,gf:0,ga:0,pts:0}]));let ms=0,pl=0;
@@ -495,7 +500,7 @@ function renderAdmin(){
   if(document.activeElement?.id!=="c-start")$("#c-start").value=c.start;
   if(document.activeElement?.id!=="c-checkin")$("#c-checkin").value=c.checkin;
   if(document.activeElement?.id!=="c-open")$("#c-open").value=c.open;
-  $("#c-groups").value=c.groups;$("#c-fields").value=c.fields;$("#c-dur").value=c.dur;$("#c-pause").value=c.pause;$("#c-koBreak").value=c.koBreak;if(document.activeElement?.id!=="c-koStart")$("#c-koStart").value=c.koStart||"";$("#c-ko").value=c.ko;$("#c-third").checked=!!c.third;$("#c-hfSeq").checked=!!c.hfSeq;
+  $("#c-groups").value=c.groups;$("#c-fields").value=c.fields;$("#c-dur").value=c.dur;$("#c-pause").value=c.pause;$("#c-koBreak").value=c.koBreak;if(document.activeElement?.id!=="c-koStart")$("#c-koStart").value=c.koStart||"";for(const k of ["hfStart","p3Start","fStart"])if(document.activeElement?.id!=="c-"+k)$("#c-"+k).value=c[k]||"";$("#c-ko").value=c.ko;$("#c-third").checked=!!c.third;$("#c-hfSeq").checked=!!c.hfSeq;
 }
 
 /* ---------- Aendern + Speichern ---------- */
@@ -528,7 +533,7 @@ document.addEventListener("change",e=>{
   if(t.dataset.t){const tm=S.teams.find(x=>x.id===t.dataset.t),v=t.value.trim();if(tm&&v&&v!==tm.name){tm.name=v;save()}return}
   if(t.dataset.tg){const tm=S.teams.find(x=>x.id===t.dataset.tg);if(tm){tm.g=t.value;save()}return}
   if(t.id&&t.id.startsWith("c-")){const k=t.id.slice(2);S.cfg={...cfg()};
-    if(k==="third"||k==="hfSeq")S.cfg[k]=t.checked;else if(k==="koStart")S.cfg.koStart=t.value||"";else if(k==="start"||k==="checkin"||k==="open"||k==="ko"){if(t.value)S.cfg[k]=t.value}else{const v=num(t.value);if(v!=null)S.cfg[k]=v}
+    if(k==="third"||k==="hfSeq")S.cfg[k]=t.checked;else if(k==="koStart"||k==="hfStart"||k==="p3Start"||k==="fStart")S.cfg[k]=t.value||"";else if(k==="start"||k==="checkin"||k==="open"||k==="ko"){if(t.value)S.cfg[k]=t.value}else{const v=num(t.value);if(v!=null)S.cfg[k]=v}
     if(k==="groups"){const G=L.slice(0,S.cfg.groups);S.teams.forEach((x,i)=>{if(!G.includes(x.g))x.g=G[i%G.length]})}
     save()}
 });
