@@ -106,7 +106,7 @@ nav button.on{background:var(--gold);color:#0a1230;border-color:var(--gold)}
 table{width:100%;border-collapse:collapse}
 th{font-size:13px;color:var(--mu);font-weight:600;text-align:right;padding:6px 6px}
 td{padding:8px 6px;border-top:1px solid rgba(44,63,128,.6);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-th:nth-child(2),td:nth-child(2){text-align:left;width:100%;white-space:normal}
+th:nth-child(2),td:nth-child(2){text-align:left;width:100%;max-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 td:first-child{color:var(--mu);font-weight:700}
 tr.q td:first-child{color:var(--gold)}
 td.pts{font-weight:700}
@@ -118,7 +118,7 @@ td.pts{font-weight:700}
 .gpg{display:grid;gap:28px}
 .slot.hd{display:none}
 @media(min-width:700px){#pl.two .games{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.slot.hd{display:grid;padding:0 0 6px;border-top:0;color:var(--mu);font-size:13px;font-weight:700;text-transform:uppercase}}
-@media(min-width:1000px){
+@media(min-width:1100px){
   .gp{padding-block:20px}
   .gp h2{font-size:30px;margin-bottom:8px}
   .gpg{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);align-items:start}
@@ -134,8 +134,12 @@ td.pts{font-weight:700}
   .gp #pl.two .game small{display:none}
   .gp .gl{margin-top:0}
   .gp .sc{font-size:20px;line-height:1.2}
-  .gp .tn{font-size:15px}
+  .gp .gl .tn{font-size:17px}
 }
+/* Eingabeansicht: genug Platz fuer Name + Zahlenfelder in einer Zeile */
+@media(min-width:601px) and (max-width:899px){body.admin #pl.two .games{grid-template-columns:minmax(0,1fr)}body.admin .slot.hd{display:none}}
+@media(min-width:1100px){.gp .inp{gap:4px}.gp .inp input{width:44px}.gp .gl{gap:8px}body.admin .gpg{grid-template-columns:minmax(0,.68fr) minmax(0,1.32fr)}}
+@media(min-width:1100px) and (max-width:1199px){body.admin .gpg{grid-template-columns:minmax(0,1fr)}}
 /* Aktuelle Spiele: Live-Rot, blinkt sanft (Gold bleibt fuer Sieger, Weiterkommen, Preisgeld) */
 .slot.now .tm{background:var(--live);color:#fff;border-radius:10px;padding:4px 6px;text-align:center;align-self:start}
 .slot.now .game{border-color:var(--live);box-shadow:0 0 0 1px var(--live)}
@@ -151,7 +155,9 @@ td.pts{font-weight:700}
 .game{background:var(--s1);border:1px solid var(--ln);border-radius:14px;padding:10px 14px}
 .game small{color:var(--mu);font-size:13px}
 .gl{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;margin-top:2px}
-.gl .tn{font-weight:700;overflow-wrap:anywhere}
+/* Teamnamen immer einzeilig; fit() verkleinert die Schrift, wenn ein Name nicht passt */
+.gl .tn,.ln span,.nx .vs{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gl .tn,.ln span{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:18px;letter-spacing:.01em}
 .gl .tn.a{text-align:right}
 .sc{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:26px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sc.open{color:var(--mu)}
@@ -221,7 +227,7 @@ footer{color:var(--mu);font-size:14px;border-top:1px solid var(--ln)}
   body:not(.admin) .game small{display:none}
   body:not(.admin) .game .fd{display:inline-block}
   body:not(.admin) .gl{flex:1;margin:0;gap:6px}
-  body:not(.admin) .gl .tn{font-size:14px}
+  .gl .tn,.ln span{font-size:17px}
   body:not(.admin) .sc{font-size:18px}
   #jump{position:sticky;top:58px;z-index:3;margin:0 0 10px auto;min-height:38px;font-size:14px;background:var(--s2);border-color:var(--live)}
   table{font-size:14px}th,td{padding:6px 4px}.hm{display:none}
@@ -233,6 +239,8 @@ footer{color:var(--mu);font-size:14px;border-top:1px solid var(--ln)}
   .colst{min-height:0!important;gap:10px}
   .fsp{display:none}.fbox{margin:0}.p3box{margin-top:12px}
 }
+@media(max-width:600px){.gl .inp{gap:4px}.gl .inp input{width:46px}.gl{gap:8px}}
+@media(max-width:350px){body:not(.admin) .slot{grid-template-columns:40px minmax(0,1fr);gap:6px}body:not(.admin) .game{padding:6px;gap:5px}body:not(.admin) .gl{gap:4px}}
 @media(prefers-reduced-motion:no-preference){#status.live i{animation:pulse 1.6s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(255,107,90,0)}}}
 </style>
 </head>
@@ -394,7 +402,7 @@ function setTab(t){
   document.body.dataset.t=t;
   document.querySelectorAll("nav .tb").forEach(a=>{const on=a.dataset.t===t;a.classList.toggle("on",on);a.setAttribute("aria-current",on?"page":"false")});
   const nt=document.querySelector("nav").offsetTop;if(scrollY>nt)scrollTo(0,nt);
-  if(t==="ko")requestAnimationFrame(lines);
+  requestAnimationFrame(fit);if(t==="ko")requestAnimationFrame(lines);
 }
 function toNow(){
   const p=document.querySelector("#pl .slot.now,#plko .slot.now");
@@ -420,7 +428,7 @@ function render(){
   $("#admin").hidden=!admin;
   renderNext();renderBracket();renderGroups();renderPlan();if(admin)renderAdmin();
   if(f){const e=document.getElementById(f);if(e&&e!==document.activeElement)e.focus()}
-  requestAnimationFrame(lines);
+  requestAnimationFrame(()=>{fit();lines()});
 }
 function teamHtml(rf){const t=teamOf(rf);return t?esc(t.name):'<span class="ph">'+esc(label(rf))+'</span>'}
 function renderNext(){
@@ -433,7 +441,7 @@ function renderNext(){
   const s=X.slots[i];
   const ln=m=>{const h=teamOf(m.h),a=teamOf(m.a),r=score(m,h,a);return '<div class="ln"><i class="fd">F'+m.field+'</i><span>'+teamHtml(m.h)+'</span><b>'+(r?r.h+':'+r.a:'–:–')+'</b><span>'+teamHtml(m.a)+'</span></div>'};
   const blk=(t,sl)=>sl?'<h4>'+t+'<b>'+sl[0].time+'</b></h4>'+sl.map(ln).join(""):"";
-  el.innerHTML='<div class="nx"><div class="when"><small>Als Nächstes</small>'+s[0].time+'</div>'+s.map(m=>'<div class="g"><small>Feld '+m.field+' · '+esc(m.ph)+'</small>'+teamHtml(m.h)+' – '+teamHtml(m.a)+'</div>').join("")+'</div>'+
+  el.innerHTML='<div class="nx"><div class="when"><small>Als Nächstes</small>'+s[0].time+'</div>'+s.map(m=>'<div class="g"><small>Feld '+m.field+' · '+esc(m.ph)+'</small><span class="vs">'+teamHtml(m.h)+' – '+teamHtml(m.a)+'</span></div>').join("")+'</div>'+
     '<div class="mob nxm">'+blk("Danach",X.slots[i+1])+blk("Zuletzt",i>0&&X.slots[i-1])+'</div>';
 }
 function card(m){
@@ -456,6 +464,19 @@ function renderBracket(){
   el.innerHTML=h;
   const n=X.G.length;
   $("#brn").textContent=(n===3?"Bei 3 Gruppen kommen die zwei besten Gruppendritten ins Viertelfinale dazu.":"Die Namen erscheinen, sobald alle Spiele einer Gruppe eingetragen sind.")+" Unentschieden im K.-o.: Jedes Team schießt zuerst drei 9-Meter. Steht es danach noch unentschieden, schießt jedes Team einen weiteren – so lange, bis es eine Entscheidung gibt.";
+}
+/* Passt ein Teamname nicht in eine Zeile, wird die Schrift im ganzen Bereich gleichmaessig kleiner (mind. 10px) */
+const FIT=["#pl .tn","#plko .tn","#nx .ln span","#nx .vs","#gg td:nth-child(2)","#brc .mr span"];
+/* genaue Textbreite (Bruchteile von Pixeln), sonst erscheint trotz "passt" ein … */
+const tooWide=e=>{const g=document.createRange(),c=getComputedStyle(e);g.selectNodeContents(e);return g.getBoundingClientRect().width>e.getBoundingClientRect().width-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)+.05};
+function fit(){
+  for(const q of FIT){
+    const L=[...document.querySelectorAll(q)];L.forEach(e=>e.style.fontSize="");
+    const V=L.filter(e=>e.clientWidth>0);if(!V.length)continue;
+    const f=parseFloat(getComputedStyle(V[0]).fontSize);let n=f;
+    const over=()=>V.some(tooWide);
+    while(n>10&&over()){n=Math.max(10,n-.5);V.forEach(e=>e.style.fontSize=n+"px")}
+  }
 }
 function lines(){
   const box=$("#br"),svg=$("#brl");const B=box.getBoundingClientRect();let p="";
@@ -551,6 +572,7 @@ document.addEventListener("click",e=>{
 });
 $("#addf").addEventListener("submit",e=>{e.preventDefault();const v=$("#newt").value.trim();if(!v)return;S.teams.push({id:uid(),name:v,g:balance()});$("#newt").value="";save();$("#newt").focus()});
 new ResizeObserver(()=>lines()).observe($("#br"));
+addEventListener("resize",()=>requestAnimationFrame(fit));if(document.fonts){document.fonts.ready.then(fit);document.fonts.addEventListener("loadingdone",fit)}
 
 /* ---------- Start ---------- */
 const FB={apiKey:"AIzaSyDfuQX8d3uJmnIqjC1Cq1mpSBZ2rWXEBAg",authDomain:"winter-cup-2026.firebaseapp.com",databaseURL:"https://winter-cup-2026-default-rtdb.europe-west1.firebasedatabase.app",projectId:"winter-cup-2026",storageBucket:"winter-cup-2026.firebasestorage.app",messagingSenderId:"786565318495",appId:"1:786565318495:web:28d51a9f36e0818963d8ea"}; /* Firebase-Projekt winter-cup-2026 (oeffentliche Web-Konfiguration) */
